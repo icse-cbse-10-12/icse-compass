@@ -1,5 +1,6 @@
 <script lang="ts">
   import '../styles.css';
+  import '../accessibility.css';
   import IndependenceNotice from '#lib/IndependenceNotice.svelte';
   import { publicRoutes, privacyPath, siteOrigin, siteBase } from '#lib/site.ts';
   import { page } from '$app/state';
@@ -90,6 +91,7 @@
 
 <svelte:head>
   <meta property="og:type" content="website" />
+  <meta property="og:image:alt" content="ICSE Compass — an independent academic resource library for ICSE learners" />
   <meta property="og:site_name" content="ICSE Compass" />
   <meta property="og:locale" content="en_IN" />
   <meta name="twitter:card" content="summary_large_image" />
