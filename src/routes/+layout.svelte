@@ -1,5 +1,6 @@
 <script lang="ts">
   import '../styles.css';
+  import '../accessibility.css';
   import IndependenceNotice from '#lib/IndependenceNotice.svelte';
   import { publicRoutes, privacyPath, siteOrigin, siteBase } from '#lib/site.ts';
   import { page } from '$app/state';

@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { siteBase } from '#lib/site.ts';
   import type { Chapter, Subject } from '#lib/catalogue.ts';
+  import { validateStudyEntryName } from '#lib/study-entry-validation.ts';
   import { STUDY_STORAGE_KEY, createLocalId, emptyStudySnapshot, getChapterStatus, getStudySummary, mergeStudyStructure, parseStudySnapshot, type StudySnapshot, type StudyStatus } from '#lib/study-progress.ts';
 
   let catalogueSubjects = $state<Subject[]>([]);
@@ -16,6 +17,10 @@
   let ready = $state(false);
   let backupMessage = $state('');
   let backupError = $state(false);
+  let subjectMessage = $state('');
+  let chapterMessage = $state('');
+  let subjectFormError = $state(false);
+  let chapterFormError = $state(false);
 
   let subjects = $derived(mergeStudyStructure(catalogueSubjects, snapshot.customSubjects));
   let chapters = $derived(mergeStudyStructure(catalogueChapters, snapshot.customChapters));
@@ -23,10 +28,16 @@
   let summary = $derived(getStudySummary(chapters, snapshot.progress));
   let revisionChapters = $derived(chapters.filter((chapter) => getChapterStatus(snapshot.progress, chapter.subjectId, chapter.id) === 'needs-revision'));
 
-  function persist() {
-    if (!ready) return;
-    try { localStorage.setItem(STUDY_STORAGE_KEY, JSON.stringify(snapshot)); storageError = false; }
-    catch { storageError = true; }
+  function persist(): boolean {
+    if (!ready) return false;
+    try {
+      localStorage.setItem(STUDY_STORAGE_KEY, JSON.stringify(snapshot));
+      storageError = false;
+      return true;
+    } catch {
+      storageError = true;
+      return false;
+    }
   }
 
   async function loadStructure() {
@@ -45,20 +56,41 @@
   function addSubject(event: SubmitEvent) {
     event.preventDefault();
     const name = subjectName.trim();
-    if (!name) return;
+    const validationError = validateStudyEntryName(name, 70, subjects.map((item) => item.name));
+    if (validationError) {
+      subjectMessage = validationError;
+      subjectFormError = true;
+      return;
+    }
     const id = createLocalId('local-subject', name, subjects.map((item) => item.id));
     snapshot.customSubjects = [...snapshot.customSubjects, { id, name, sortOrder: subjects.length + 1, status: 'published' }];
-    subjectName = ''; activeSubjectId = id; persist();
+    subjectName = '';
+    activeSubjectId = id;
+    subjectFormError = false;
+    subjectMessage = persist()
+      ? `${name} was added and saved on this device.`
+      : `${name} was added for this session, but this browser could not save it.`;
   }
 
   function addChapter(event: SubmitEvent) {
     event.preventDefault();
     const name = chapterName.trim();
-    if (!name || !activeSubjectId) return;
+    if (!activeSubjectId) return;
+    const existingNames = chapters.filter((chapter) => chapter.subjectId === activeSubjectId).map((chapter) => chapter.name);
+    const validationError = validateStudyEntryName(name, 100, existingNames);
+    if (validationError) {
+      chapterMessage = validationError;
+      chapterFormError = true;
+      return;
+    }
     const count = chapters.filter((chapter) => chapter.subjectId === activeSubjectId).length;
     const id = createLocalId('local-chapter', name, chapters.map((item) => item.id));
     snapshot.customChapters = [...snapshot.customChapters, { id, subjectId: activeSubjectId, name, sortOrder: count + 1, status: 'published' }];
-    chapterName = ''; persist();
+    chapterName = '';
+    chapterFormError = false;
+    chapterMessage = persist()
+      ? `${name} was added and saved on this device.`
+      : `${name} was added for this session, but this browser could not save it.`;
   }
 
   function updateStatus(subjectId: string, chapterId: string, status: StudyStatus) {
@@ -136,7 +168,8 @@
     {#if loading}<div class="study-state" role="status"><strong>Checking the published syllabus index…</strong></div>
     {:else if loadError}<div class="study-state" role="alert"><strong>The published syllabus index could not be loaded.</strong><p>Your locally saved subjects and chapters remain available.</p><button class="study-button secondary" type="button" onclick={loadStructure}>Try again</button></div>{/if}
 
-    <form class="add-row" onsubmit={addSubject}><label for="new-subject">Add a subject</label><div class="add-controls"><input id="new-subject" bind:value={subjectName} maxlength="70" placeholder="e.g. Mathematics" required /><button class="study-button" type="submit">Add subject</button></div></form>
+    <form class="add-row" onsubmit={addSubject}><label for="new-subject">Add a subject</label><div class="add-controls"><input id="new-subject" bind:value={subjectName} minlength="1" maxlength="70" placeholder="e.g. Mathematics" required oninput={() => { subjectMessage = ''; subjectFormError = false; }} /><button class="study-button" type="submit">Add subject</button></div></form>
+    {#if subjectMessage}<p class="backup-message" class:backup-error={subjectFormError} role={subjectFormError ? 'alert' : 'status'}>{subjectMessage}</p>{/if}
 
     {#if subjects.length > 0}
       <div class="subject-layout">
@@ -148,7 +181,8 @@
         <div class="chapter-workspace">
           {#if activeSubjectId && subjects.some((subject) => subject.id === activeSubjectId)}
             <div class="chapter-workspace-heading"><h3>{subjects.find((subject) => subject.id === activeSubjectId)?.name}</h3><span>{visibleChapters.length} chapters</span></div>
-            <form class="add-row chapter-add" onsubmit={addChapter}><label for="new-chapter">Add a chapter</label><div class="add-controls"><input id="new-chapter" bind:value={chapterName} maxlength="100" placeholder="Enter the chapter title" required /><button class="study-button" type="submit">Add chapter</button></div></form>
+            <form class="add-row chapter-add" onsubmit={addChapter}><label for="new-chapter">Add a chapter</label><div class="add-controls"><input id="new-chapter" bind:value={chapterName} minlength="1" maxlength="100" placeholder="Enter the chapter title" required oninput={() => { chapterMessage = ''; chapterFormError = false; }} /><button class="study-button" type="submit">Add chapter</button></div></form>
+            {#if chapterMessage}<p class="backup-message" class:backup-error={chapterFormError} role={chapterFormError ? 'alert' : 'status'}>{chapterMessage}</p>{/if}
             {#if visibleChapters.length === 0}<div class="study-state compact"><strong>No chapters added yet.</strong><p>Add the chapter titles in the order you study them.</p></div>
             {:else}
               <div class="chapter-list">
