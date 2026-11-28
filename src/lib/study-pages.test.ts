@@ -47,6 +47,15 @@ describe('ICSE Compass study pages', () => {
     expect(player).not.toContain('kKKM8M8Y-u7ds');
   });
 
+  it('uses native progress semantics for tracked chapter completion', () => {
+    expect(syllabus).toContain('<progress class="progress-track" aria-label="Completed chapter progress" value={summary.percent} max="100"></progress>');
+    expect(syllabus).not.toContain('role="progressbar"');
+    expect(syllabus).toContain('progress.progress-track::-webkit-progress-value');
+    expect(syllabus).toContain('progress.progress-track::-moz-progress-bar');
+    expect(syllabus).toContain('appearance:none');
+    expect(syllabus).toContain('--progress-transition:none');
+  });
+
   it('keeps progress local and discloses the storage model', () => {
     expect(syllabus).toContain('localStorage.setItem(STUDY_STORAGE_KEY');
     expect(player).toContain('localStorage.setItem(STUDY_STORAGE_KEY');
