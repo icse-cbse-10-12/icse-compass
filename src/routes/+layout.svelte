@@ -91,7 +91,6 @@
 
 <svelte:head>
   <meta property="og:type" content="website" />
-  <meta property="og:image:alt" content="ICSE Compass — an independent academic resource library for ICSE learners" />
   <meta property="og:site_name" content="ICSE Compass" />
   <meta property="og:locale" content="en_IN" />
   <meta name="twitter:card" content="summary_large_image" />

@@ -42,7 +42,6 @@ describe('repository quality guardrails', () => {
   it('keeps social preview and app icons lightweight and discoverable', () => {
     const layoutSource = readFileSync(resolve(root, 'src/routes/+layout.svelte'), 'utf8');
     expect(layoutSource).toContain('og-compass.png');
-    expect(layoutSource).toContain('og:image:alt');
     expect(layoutSource).toContain('favicon.svg');
     expect(statSync(resolve(root, 'static/og-compass.png')).size).toBeLessThan(100_000);
     expect(statSync(resolve(root, 'static/favicon.svg')).size).toBeLessThan(10_000);

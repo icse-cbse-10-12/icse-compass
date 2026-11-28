@@ -185,7 +185,7 @@ async function main() {
   }
 
   const result = await buildPrelims({ root, csvText });
-  console.log(`Built ${result.count.toLocaleString('en-IN')} prelim papers from the master sheet.`);
+  process.stdout.write(`Built ${result.count.toLocaleString('en-IN')} prelim papers from the master sheet.\n`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
