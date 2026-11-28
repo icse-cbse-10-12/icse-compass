@@ -56,8 +56,32 @@ describe('repository quality guardrails', () => {
     expect(accessibility).toContain('textarea');
     expect(accessibility).toContain(':focus-visible');
   });
-  it('requests responsive compressed homepage subject imagery', () => {
+  it('uses a native modal dialog for global search and restores focus', () => {
+    const layout = readFileSync(resolve(root, 'src/routes/+layout.svelte'), 'utf8');
+    expect(layout).toContain('<dialog');
+    expect(layout).toContain('class="mobile-search-overlay"');
+    expect(layout).toContain('searchDialog.showModal()');
+    expect(layout).toContain('onclose={handleSearchClose}');
+    expect(layout).toContain('returnFocus.focus()');
+    expect(layout).not.toContain('role="dialog"');
+  });
+  it('keeps homepage subject artwork local and avoids blocked third-party image requests', () => {
     const homepage = readFileSync(resolve(root, 'src/routes/+page.svelte'), 'utf8');
-    expect(homepage).toContain('fit=crop&w=720&q=72');
+    const styles = readFileSync(resolve(root, 'src/styles.css'), 'utf8');
+    expect(homepage).not.toContain('images.unsplash.com');
+    expect(homepage).not.toContain('subject-tile-image');
+    expect(homepage).not.toContain('subject-tile-art');
+    expect(styles).toContain('.subject-tile::before');
+  });
+  it('pre-caches the static catalogue required by the Materials Library', () => {
+    const config = readFileSync(resolve(root, 'vite.config.ts'), 'utf8');
+    expect(config).toContain("'data/resources.json'");
+    expect(config).toContain("'data/creators.json'");
+    expect(config).toContain("'data/subjects.json'");
+    expect(config).toContain("'data/chapters.json'");
+    expect(config).toContain("cacheName: 'icse-compass-catalogue-v2'");
+    for (const file of ['resources.json', 'creators.json', 'subjects.json', 'chapters.json']) {
+      expect(statSync(resolve(root, 'static/data', file)).isFile()).toBe(true);
+    }
   });
 });

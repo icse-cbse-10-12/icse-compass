@@ -16,7 +16,7 @@ export default defineConfig({
       },
       {
         registerType: 'prompt',
-        includeAssets: ['robots.txt', 'sitemap.xml', 'llms.txt', 'favicon.svg', 'apple-touch-icon.png'],
+        includeAssets: ['robots.txt', 'sitemap.xml', 'llms.txt', 'favicon.svg', 'apple-touch-icon.png', 'data/catalogue-meta.json', 'data/chapters.json', 'data/creators.json', 'data/resources.json', 'data/subjects.json'],
         manifest: {
           name: 'ICSE Compass',
           short_name: 'ICSE Compass',
@@ -29,6 +29,7 @@ export default defineConfig({
           icons: [{ src: '/icse-compass/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }]
         },
         generateSW: {
+          // Precache the complete static catalogue so an online first visit can be followed by offline use.
           globPatterns: ['client/**/*.{js,css,html,svg,png,webmanifest,ico,txt,xml}', 'prerendered/pages/**/*.html'],
           cleanupOutdatedCaches: true,
           runtimeCaching: [{
@@ -36,7 +37,7 @@ export default defineConfig({
             handler: 'NetworkFirst',
             options: {
               networkTimeoutSeconds: 3,
-              cacheName: 'icse-compass-catalogue-v1',
+              cacheName: 'icse-compass-catalogue-v2',
               cacheableResponse: { statuses: [0, 200] },
               expiration: { maxEntries: 50, maxAgeSeconds: 604800 }
             }
