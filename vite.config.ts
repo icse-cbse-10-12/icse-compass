@@ -29,14 +29,15 @@ export default defineConfig({
           icons: [{ src: '/icse-compass/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }]
         },
         generateSW: {
-          globPatterns: ['client/**/*.{js,css,html,svg,png,webmanifest,ico,txt,xml}', 'prerendered/pages/**/*.html'],
+          // Precache the complete static catalogue so an online first visit can be followed by offline use.
+          globPatterns: ['client/**/*.{js,css,html,svg,png,webmanifest,ico,txt,xml}', 'prerendered/pages/**/*.html', 'data/**/*.json'],
           cleanupOutdatedCaches: true,
           runtimeCaching: [{
             urlPattern: new RegExp('^/icse-compass/data/.*[.]json$'),
             handler: 'NetworkFirst',
             options: {
               networkTimeoutSeconds: 3,
-              cacheName: 'icse-compass-catalogue-v1',
+              cacheName: 'icse-compass-catalogue-v2',
               cacheableResponse: { statuses: [0, 200] },
               expiration: { maxEntries: 50, maxAgeSeconds: 604800 }
             }

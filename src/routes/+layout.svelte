@@ -14,6 +14,9 @@
   let splashLeaving = $state(false);
   let searchQuery = $state('');
   let searchInput: HTMLInputElement;
+  let searchDialog: HTMLDialogElement;
+  let searchTrigger: HTMLButtonElement;
+  let searchReturnFocus: HTMLElement | null = null;
 
   function refreshSavedCount() {
     try {
@@ -25,14 +28,44 @@
     } catch { savedCount = 0; }
   }
 
-  function closePanels() { menuOpen = false; searchOpen = false; }
+  function closePanels() {
+    menuOpen = false;
+    closeSearch();
+  }
+
   function openSearch() {
     menuOpen = false;
+    const activeElement = document.activeElement;
+    searchReturnFocus = activeElement instanceof HTMLElement && activeElement !== document.body ? activeElement : searchTrigger;
     searchOpen = true;
-    requestAnimationFrame(() => searchInput?.focus());
+    requestAnimationFrame(() => {
+      if (!searchDialog?.isConnected) return;
+      if (!searchDialog.open) searchDialog.showModal();
+      searchInput?.focus();
+    });
   }
+
+  function handleSearchClose() {
+    searchOpen = false;
+    const returnFocus = searchReturnFocus;
+    searchReturnFocus = null;
+    requestAnimationFrame(() => {
+      if (returnFocus?.isConnected) returnFocus.focus();
+    });
+  }
+
+  function closeSearch() {
+    if (searchDialog?.open) searchDialog.close();
+    else handleSearchClose();
+  }
+
   function handleKeydown(event: KeyboardEvent) {
-    if (event.key === 'Escape') { closePanels(); return; }
+    if (event.key === 'Escape') {
+      // A modal dialog handles Escape itself and emits its close event.
+      if (searchDialog?.open) return;
+      closePanels();
+      return;
+    }
     const target = event.target;
     const isTyping = target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
     if (isTyping) return;
@@ -141,7 +174,7 @@
     </nav>
     <span class="public-label" title="Browse without creating a student account">OPEN ACCESS</span>
     <div class="mobile-header-actions">
-      <button class="mobile-header-button" type="button" aria-label="Search the library" onclick={openSearch}><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <button bind:this={searchTrigger} class="mobile-header-button" type="button" aria-label="Search the library" onclick={openSearch}><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
       <button class="mobile-header-button" type="button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="mobile-menu-panel" onclick={() => { searchOpen = false; menuOpen = !menuOpen; }}><svg viewBox="0 0 24 24" fill="none" aria-hidden="true">{#if menuOpen}<path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>{:else}<path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>{/if}</svg></button>
     </div>
   </header>
@@ -166,15 +199,21 @@
   </aside>
 
   {#if searchOpen}
-    <div class="mobile-search-overlay" role="dialog" aria-modal="true" aria-labelledby="mobile-search-title">
-      <div class="mobile-search-top"><strong id="mobile-search-title">Search ICSE Compass</strong><button type="button" class="mobile-search-close" aria-label="Close search" onclick={() => searchOpen = false}>×</button></div>
+    <dialog
+      class="mobile-search-overlay"
+      bind:this={searchDialog}
+      aria-labelledby="mobile-search-title"
+      onclose={handleSearchClose}
+      onclick={(event) => { if (event.target === searchDialog) closeSearch(); }}
+    >
+      <div class="mobile-search-top"><strong id="mobile-search-title">Search ICSE Compass</strong><button type="button" class="mobile-search-close" aria-label="Close search" onclick={closeSearch}>×</button></div>
       <form class="mobile-search-form" action={siteBase + '/materials/'} method="get" role="search">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         <input bind:this={searchInput} name="q" type="search" bind:value={searchQuery} placeholder="Search notes, subjects, papers…" aria-label="Search notes, subjects and papers" />
         <button type="submit" disabled={!searchQuery.trim()}>Search</button>
       </form>
       <p>Try “Physics”, “Julius Caesar” or “specimen papers”. Press / or Ctrl+K to search.</p>
-    </div>
+    </dialog>
   {/if}
 
   <slot />
