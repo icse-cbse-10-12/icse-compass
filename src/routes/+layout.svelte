@@ -36,7 +36,7 @@
   function openSearch() {
     menuOpen = false;
     const activeElement = document.activeElement;
-    searchReturnFocus = activeElement instanceof HTMLElement && activeElement !== document.body ? activeElement : searchTrigger;
+    searchReturnFocus = activeElement instanceof HTMLElement && activeElement !== document.body ? activeElement : (searchTrigger ?? null);
     searchOpen = true;
     requestAnimationFrame(() => {
       if (!searchDialog?.isConnected) return;
