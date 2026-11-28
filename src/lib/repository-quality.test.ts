@@ -68,10 +68,10 @@ describe('repository quality guardrails', () => {
   it('keeps homepage subject artwork local and avoids blocked third-party image requests', () => {
     const homepage = readFileSync(resolve(root, 'src/routes/+page.svelte'), 'utf8');
     const styles = readFileSync(resolve(root, 'src/styles.css'), 'utf8');
-    expect(homepage).toContain('subject-tile-art');
     expect(homepage).not.toContain('images.unsplash.com');
     expect(homepage).not.toContain('subject-tile-image');
-    expect(styles).toContain('.subject-tile-art');
+    expect(homepage).not.toContain('subject-tile-art');
+    expect(styles).toContain('.subject-tile::before');
   });
   it('pre-caches the static catalogue required by the Materials Library', () => {
     const config = readFileSync(resolve(root, 'vite.config.ts'), 'utf8');

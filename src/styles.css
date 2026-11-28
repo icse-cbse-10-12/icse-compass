@@ -1281,18 +1281,17 @@ html, body, .app-shell, .catalogue-page, .home-v2 { background: #0B111E !importa
   border: 1px solid #334466 !important;
   color: #f1f5f9 !important;
 }
-.subject-tile-art {
+.subject-tile::before {
   position: absolute;
   z-index: -2;
   inset: 0;
-  display: block;
-  opacity: .95;
+  content: "";
   background:
     radial-gradient(circle at 82% 22%, rgba(16, 185, 129, .28) 0 13%, transparent 13.5%),
     radial-gradient(circle at 78% 84%, rgba(148, 163, 184, .18) 0 21%, transparent 21.5%),
     repeating-linear-gradient(135deg, transparent 0 19px, rgba(241, 245, 249, .035) 19px 20px),
     linear-gradient(125deg, #18283a 0%, #1c3044 56%, #263d4a 100%);
-  transition: transform .35s ease, opacity .25s ease;
+  transition: transform .35s ease;
 }
 .subject-tile::after {
   position: absolute;
@@ -1301,10 +1300,9 @@ html, body, .app-shell, .catalogue-page, .home-v2 { background: #0B111E !importa
   content: "";
   background: linear-gradient(100deg, rgba(5, 12, 24, .88) 0%, rgba(5, 12, 24, .55) 58%, rgba(5, 12, 24, .2) 100%), linear-gradient(0deg, rgba(5, 12, 24, .52), transparent 65%);
 }
-.subject-tile:hover .subject-tile-art,
-.subject-tile:focus-visible .subject-tile-art {
+.subject-tile:hover::before,
+.subject-tile:focus-visible::before {
   transform: scale(1.045);
-  opacity: .95;
 }
 .subject-tile .subject-tile-index { color: rgba(241,245,249,.72); }
 .subject-tile .subject-tile-mark {

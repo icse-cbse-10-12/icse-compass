@@ -157,7 +157,6 @@
         <div class="subject-grid-v2" use:revealSubjectCards>
           {#each subjectCards as subject, index (subject.id)}
             <a class={'subject-tile subject-tile-' + ((index % 6) + 1)} href={siteBase + '/materials/?q=' + encodeURIComponent(subject.name)}>
-              <span class="subject-tile-art" aria-hidden="true"></span>
               <span class="subject-tile-index">{String(index + 1).padStart(2, '0')}</span>
               <span class="subject-tile-mark" aria-hidden="true">{subject.name === 'English Paper 1' ? 'E1' : subject.name === 'English Paper 2' ? 'E2' : subject.name.slice(0, 2).toUpperCase()}</span>
               <strong>{subject.name}</strong>

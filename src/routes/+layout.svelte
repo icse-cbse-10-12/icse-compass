@@ -13,9 +13,9 @@
   let splashVisible = $state(false);
   let splashLeaving = $state(false);
   let searchQuery = $state('');
-  let searchInput: HTMLInputElement;
-  let searchDialog: HTMLDialogElement;
-  let searchTrigger: HTMLButtonElement;
+  let searchInput = $state<HTMLInputElement>();
+  let searchDialog = $state<HTMLDialogElement>();
+  let searchTrigger = $state<HTMLButtonElement>();
   let searchReturnFocus: HTMLElement | null = null;
 
   function refreshSavedCount() {
