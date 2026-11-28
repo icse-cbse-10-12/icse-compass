@@ -16,7 +16,7 @@ export default defineConfig({
       },
       {
         registerType: 'prompt',
-        includeAssets: ['robots.txt', 'sitemap.xml', 'llms.txt', 'favicon.svg', 'apple-touch-icon.png'],
+        includeAssets: ['robots.txt', 'sitemap.xml', 'llms.txt', 'favicon.svg', 'apple-touch-icon.png', 'data/catalogue-meta.json', 'data/chapters.json', 'data/creators.json', 'data/resources.json', 'data/subjects.json'],
         manifest: {
           name: 'ICSE Compass',
           short_name: 'ICSE Compass',
@@ -30,7 +30,7 @@ export default defineConfig({
         },
         generateSW: {
           // Precache the complete static catalogue so an online first visit can be followed by offline use.
-          globPatterns: ['client/**/*.{js,css,html,svg,png,webmanifest,ico,txt,xml}', 'prerendered/pages/**/*.html', 'data/**/*.json'],
+          globPatterns: ['client/**/*.{js,css,html,svg,png,webmanifest,ico,txt,xml}', 'prerendered/pages/**/*.html'],
           cleanupOutdatedCaches: true,
           runtimeCaching: [{
             urlPattern: new RegExp('^/icse-compass/data/.*[.]json$'),

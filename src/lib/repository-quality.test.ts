@@ -75,7 +75,10 @@ describe('repository quality guardrails', () => {
   });
   it('pre-caches the static catalogue required by the Materials Library', () => {
     const config = readFileSync(resolve(root, 'vite.config.ts'), 'utf8');
-    expect(config).toContain("'data/**/*.json'");
+    expect(config).toContain("'data/resources.json'");
+    expect(config).toContain("'data/creators.json'");
+    expect(config).toContain("'data/subjects.json'");
+    expect(config).toContain("'data/chapters.json'");
     expect(config).toContain("cacheName: 'icse-compass-catalogue-v2'");
     for (const file of ['resources.json', 'creators.json', 'subjects.json', 'chapters.json']) {
       expect(statSync(resolve(root, 'static/data', file)).isFile()).toBe(true);
